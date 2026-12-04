@@ -1,0 +1,197 @@
+{
+  "entities": {
+    "Classroom": {
+      "title": "Classroom",
+      "description": "A teacher-managed MDM classroom session identified by its enrollment code.",
+      "type": "object",
+      "properties": {
+        "teacherUid": {
+          "type": "string",
+          "description": "Firebase UID of the teacher owning the classroom."
+        },
+        "teacherName": {
+          "type": "string",
+          "description": "Display name of the teacher."
+        },
+        "className": {
+          "type": "string",
+          "description": "Name of the class or session."
+        },
+        "codeActive": {
+          "type": "boolean",
+          "description": "Whether the enrollment code is currently active for student onboarding."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "teacherUid",
+        "teacherName",
+        "className",
+        "codeActive",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudentDevice": {
+      "title": "StudentDevice",
+      "description": "An enrolled student device linked to a classroom and managed via MDM capabilities.",
+      "type": "object",
+      "properties": {
+        "studentUid": {
+          "type": "string",
+          "description": "Firebase UID of the student device session."
+        },
+        "teacherUid": {
+          "type": "string",
+          "description": "Denormalized Firebase UID of the classroom teacher."
+        },
+        "classCode": {
+          "type": "string",
+          "description": "Classroom enrollment code entered by the student."
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Student display name."
+        },
+        "deviceModel": {
+          "type": "string",
+          "description": "Student hardware model."
+        },
+        "captureReady": {
+          "type": "boolean",
+          "description": "Whether screen capture / MDM projection is initialized on the student device."
+        },
+        "screenShareActive": {
+          "type": "boolean",
+          "description": "Whether the student device is currently streaming its screen."
+        },
+        "viewRequested": {
+          "type": "boolean",
+          "description": "Set by the teacher to start or stop remote screen viewing without prompting the student."
+        },
+        "mdmManaged": {
+          "type": "boolean",
+          "description": "Whether Android Enterprise MDM delegation or policy status is active."
+        },
+        "mdmPermissionsCount": {
+          "type": "integer",
+          "description": "Number of active MDM advanced permissions detected on the device."
+        },
+        "lastAppStatus": {
+          "type": "string",
+          "description": "Current device activity or supervision status label."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of enrollment (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last heartbeat or state change (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "studentUid",
+        "teacherUid",
+        "classCode",
+        "studentName",
+        "deviceModel",
+        "captureReady",
+        "screenShareActive",
+        "viewRequested",
+        "mdmManaged",
+        "mdmPermissionsCount",
+        "lastAppStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScreenFrame": {
+      "title": "ScreenFrame",
+      "description": "Latest compressed JPEG screen frame streamed from a student device to the teacher.",
+      "type": "object",
+      "properties": {
+        "studentUid": {
+          "type": "string",
+          "description": "Firebase UID of the streaming student."
+        },
+        "teacherUid": {
+          "type": "string",
+          "description": "Denormalized Firebase UID of the authorized teacher."
+        },
+        "frameBase64": {
+          "type": "string",
+          "description": "Base64-encoded compressed JPEG image of the student screen."
+        },
+        "width": {
+          "type": "integer",
+          "description": "Frame width in pixels."
+        },
+        "height": {
+          "type": "integer",
+          "description": "Frame height in pixels."
+        },
+        "sequence": {
+          "type": "integer",
+          "description": "Monotonically increasing frame counter."
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether live capture is currently active."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of stream document creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest frame."
+        }
+      },
+      "required": [
+        "studentUid",
+        "teacherUid",
+        "frameBase64",
+        "width",
+        "height",
+        "sequence",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/classrooms/{classCode}": {
+      "schema": {
+        "$ref": "#/entities/Classroom"
+      },
+      "description": "Teacher-owned classroom sessions keyed by activation code."
+    },
+    "/classrooms/{classCode}/students/{studentUid}": {
+      "schema": {
+        "$ref": "#/entities/StudentDevice"
+      },
+      "description": "Enrolled student devices inside a classroom."
+    },
+    "/classrooms/{classCode}/students/{studentUid}/screen/{frameDocId}": {
+      "schema": {
+        "$ref": "#/entities/ScreenFrame"
+      },
+      "description": "Live screen sharing frame document (live) for an enrolled student."
+    }
+  }
+}

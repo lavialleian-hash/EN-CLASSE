@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction
+        android:key="teacher_pin_code"
+        android:title="@string/mdm_restriction_teacher_pin_title"
+        android:description="@string/mdm_restriction_teacher_pin_desc"
+        android:restrictionType="string"
+        android:defaultValue="1357" />
+
+    <restriction
+        android:key="default_class_code"
+        android:title="@string/mdm_restriction_class_code_title"
+        android:description="@string/mdm_restriction_class_code_desc"
+        android:restrictionType="string"
+        android:defaultValue="" />
+
+    <restriction
+        android:key="mdm_organization_name"
+        android:title="@string/mdm_restriction_org_title"
+        android:description="@string/mdm_restriction_org_desc"
+        android:restrictionType="string"
+        android:defaultValue="Établissement Scolaire" />
+
+    <restriction
+        android:key="allow_silent_teacher_view"
+        android:title="@string/mdm_restriction_silent_view_title"
+        android:description="@string/mdm_restriction_silent_view_desc"
+        android:restrictionType="bool"
+        android:defaultValue="true" />
+</restrictions>

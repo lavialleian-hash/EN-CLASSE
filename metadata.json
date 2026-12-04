@@ -1,0 +1,6 @@
+{
+  "name": "ClasseMDM",
+  "description": "Application enseignante MDM de supervision et partage d'écran élève en classe.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

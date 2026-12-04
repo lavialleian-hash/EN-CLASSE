@@ -1,0 +1,77 @@
+<resources>
+    <string name="app_name">ClasseMDM</string>
+
+    <!-- MDM Managed Configurations -->
+    <string name="mdm_restriction_teacher_pin_title">Code caché enseignant</string>
+    <string name="mdm_restriction_teacher_pin_desc">Code PIN secret permettant d\'accéder à la console enseignant (par défaut 1357).</string>
+    <string name="mdm_restriction_class_code_title">Code classe préconfiguré</string>
+    <string name="mdm_restriction_class_code_desc">Code classe optionnel poussé automatiquement sur les appareils élèves via MDM.</string>
+    <string name="mdm_restriction_org_title">Nom de l\'établissement</string>
+    <string name="mdm_restriction_org_desc">Nom affiché dans le profil MDM de supervision.</string>
+    <string name="mdm_restriction_silent_view_title">Connexion enseignante sans validation élève</string>
+    <string name="mdm_restriction_silent_view_desc">Autorise l\'enseignant à afficher l\'écran de l\'élève à la demande sans confirmation à chaque connexion.</string>
+
+    <!-- Auth & General -->
+    <string name="auth_title">ClasseMDM</string>
+    <string name="auth_subtitle">Supervision scolaire sécurisée et partage d\'écran géré par MDM</string>
+    <string name="auth_sign_in_button">Continuer avec Google</string>
+    <string name="auth_managed_hint">Compte scolaire géré ou compte Google Workspace requis pour synchroniser les appareils.</string>
+    <string name="sign_out">Déconnexion</string>
+    <string name="cd_app_shield">Bouclier de supervision ClasseMDM</string>
+    <string name="cd_hidden_teacher_trigger">Accès administration</string>
+    <string name="cd_back">Retour</string>
+
+    <!-- Student Enrollment Screen -->
+    <string name="student_header_badge">POSTE ÉLÈVE • MDM</string>
+    <string name="student_title">Rejoindre la classe</string>
+    <string name="student_subtitle">Entrez le code activé par votre enseignant pour associer cet appareil.</string>
+    <string name="student_name_label">Prénom / Nom de l\'élève</string>
+    <string name="student_name_hint">Ex: Lucas Bernard</string>
+    <string name="student_code_label">Code de classe</string>
+    <string name="student_code_hint">Ex: CLS482</string>
+    <string name="student_enroll_cta">Activer et rejoindre</string>
+    <string name="student_enrolled_title">Appareil inscrit en classe</string>
+    <string name="student_enrolled_subtitle">L\'enseignant peut afficher cet écran à tout moment sans validation supplémentaire.</string>
+    <string name="student_capture_ready">Synchro 5s • Écran prêt</string>
+    <string name="student_capture_streaming">Écran affiché par l\'enseignant</string>
+    <string name="student_capture_pending">Capture système étendue (MDM)</string>
+    <string name="student_locked_notice">Inscription verrouillée • Seul l\'enseignant peut retirer cet appareil de la classe.</string>
+
+    <!-- Hidden Teacher PIN Dialog -->
+    <string name="teacher_pin_title">Accès enseignant</string>
+    <string name="teacher_pin_subtitle">Saisissez le code caché de supervision pour ouvrir la console.</string>
+    <string name="teacher_pin_label">Code secret</string>
+    <string name="teacher_pin_validate">Déverrouiller</string>
+    <string name="teacher_pin_cancel">Annuler</string>
+    <string name="teacher_pin_error">Code incorrect</string>
+
+    <!-- Teacher Console -->
+    <string name="teacher_console_title">Console Enseignant</string>
+    <string name="teacher_switch_student">Mode élève</string>
+    <string name="teacher_create_class_title">Activer un code classe</string>
+    <string name="teacher_class_name_label">Nom de la classe</string>
+    <string name="teacher_class_name_hint">Ex: 4e B — Mathématiques</string>
+    <string name="teacher_create_class_cta">Créer &amp; activer</string>
+    <string name="teacher_code_active">Code actif</string>
+    <string name="teacher_code_paused">Code en pause</string>
+    <string name="teacher_end_class">Terminer la classe</string>
+    <string name="teacher_end_class_confirm_title">Terminer la classe ?</string>
+    <string name="teacher_end_class_confirm_body">Cette action supprime les captures d\'écran et données temporaires de la session en cours, tout en conservant la classe et les élèves inscrits.</string>
+    <string name="teacher_end_class_confirm_cta">Terminer et purger</string>
+    <string name="teacher_students_empty">Aucun élève inscrit pour ce code. Communiquez le code ci-dessus aux élèves.</string>
+    <string name="teacher_view_screen">Afficher l\'écran</string>
+    <string name="teacher_stop_screen">Arrêter l\'affichage</string>
+    <string name="teacher_remove_student">Retirer l\'élève</string>
+
+    <!-- Screen Viewer -->
+    <string name="viewer_live_badge">DIRECT</string>
+    <string name="viewer_waiting_frame">Connexion directe au poste élève sans demande d\'autorisation…</string>
+    <string name="viewer_not_ready_hint">L\'élève doit finaliser l\'activation initiale du flux écran sur son appareil.</string>
+
+    <!-- MDM Capabilities Sheet -->
+    <string name="mdm_panel_title">Autorisations avancées MDM</string>
+    <string name="mdm_panel_subtitle">État réel des délégations Android Enterprise sur cet appareil</string>
+    <string name="notification_channel_name">Partage d\'écran ClasseMDM</string>
+    <string name="notification_title">Supervision classe active</string>
+    <string name="notification_body">Appareil associé à la classe. L\'enseignant peut consulter l\'écran à la demande.</string>
+</resources>

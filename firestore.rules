@@ -1,0 +1,205 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidClassCode(code) {
+      return code is string && code.size() >= 4 && code.size() <= 12 && code.matches('^[A-Z0-9]+$');
+    }
+
+    function isValidClassroom(data) {
+      return data.teacherUid is string && data.teacherUid.size() >= 1 && data.teacherUid.size() <= 128 &&
+             data.teacherName is string && data.teacherName.size() >= 1 && data.teacherName.size() <= 80 &&
+             data.className is string && data.className.size() >= 1 && data.className.size() <= 80 &&
+             data.codeActive is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStudentDevice(data) {
+      return data.studentUid is string && data.studentUid.size() >= 1 && data.studentUid.size() <= 128 &&
+             data.teacherUid is string && data.teacherUid.size() >= 1 && data.teacherUid.size() <= 128 &&
+             data.classCode is string && data.classCode.size() >= 4 && data.classCode.size() <= 12 &&
+             data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 80 &&
+             data.deviceModel is string && data.deviceModel.size() >= 1 && data.deviceModel.size() <= 80 &&
+             data.captureReady is bool &&
+             data.screenShareActive is bool &&
+             data.viewRequested is bool &&
+             data.mdmManaged is bool &&
+             data.mdmPermissionsCount is int && data.mdmPermissionsCount >= 0 && data.mdmPermissionsCount <= 12 &&
+             data.lastAppStatus is string && data.lastAppStatus.size() <= 80 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidScreenFrame(data) {
+      return data.studentUid is string && data.studentUid.size() >= 1 && data.studentUid.size() <= 128 &&
+             data.teacherUid is string && data.teacherUid.size() >= 1 && data.teacherUid.size() <= 128 &&
+             data.frameBase64 is string && data.frameBase64.size() <= 350000 &&
+             data.width is int && data.width >= 0 && data.width <= 2000 &&
+             data.height is int && data.height >= 0 && data.height <= 3000 &&
+             data.sequence is int && data.sequence >= 0 &&
+             data.active is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /classrooms/{classCode} {
+      allow get: if isSignedIn() && isValidClassCode(classCode);
+      allow list: if isSignedIn() && resource.data.teacherUid == request.auth.uid;
+
+      allow create: if isSignedIn() &&
+                       isValidClassCode(classCode) &&
+                       incoming().teacherUid == request.auth.uid &&
+                       incoming().keys().hasAll(['teacherUid', 'teacherName', 'className', 'codeActive', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['teacherUid', 'teacherName', 'className', 'codeActive', 'createdAt', 'updatedAt']) &&
+                       isValidClassroom(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidClassCode(classCode) &&
+                       isValidClassroom(incoming()) &&
+                       existing().teacherUid == request.auth.uid &&
+                       incoming().teacherUid == existing().teacherUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['className', 'codeActive', 'updatedAt']);
+
+      allow delete: if isSignedIn() &&
+                       isValidClassCode(classCode) &&
+                       existing().teacherUid == request.auth.uid;
+
+      match /students/{studentUid} {
+        allow get: if isSignedIn() &&
+                      isValidClassCode(classCode) &&
+                      isValidId(studentUid) &&
+                      (request.auth.uid == studentUid || existing().teacherUid == request.auth.uid);
+
+        allow list: if isSignedIn() &&
+                       isValidClassCode(classCode) &&
+                       (resource.data.teacherUid == request.auth.uid || resource.data.studentUid == request.auth.uid);
+
+        allow create: if isSignedIn() &&
+                         isValidClassCode(classCode) &&
+                         isValidId(studentUid) &&
+                         request.auth.uid == studentUid &&
+                         incoming().studentUid == request.auth.uid &&
+                         incoming().classCode == classCode &&
+                         incoming().viewRequested == false &&
+                         incoming().keys().hasAll([
+                           'studentUid', 'teacherUid', 'classCode', 'studentName', 'deviceModel',
+                           'captureReady', 'screenShareActive', 'viewRequested', 'mdmManaged',
+                           'mdmPermissionsCount', 'lastAppStatus', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'studentUid', 'teacherUid', 'classCode', 'studentName', 'deviceModel',
+                           'captureReady', 'screenShareActive', 'viewRequested', 'mdmManaged',
+                           'mdmPermissionsCount', 'lastAppStatus', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidStudentDevice(incoming()) &&
+                         exists(/databases/$(database)/documents/classrooms/$(classCode)) &&
+                         get(/databases/$(database)/documents/classrooms/$(classCode)).data.codeActive == true &&
+                         get(/databases/$(database)/documents/classrooms/$(classCode)).data.teacherUid == incoming().teacherUid;
+
+        allow update: if isSignedIn() &&
+                         isValidClassCode(classCode) &&
+                         isValidId(studentUid) &&
+                         isValidStudentDevice(incoming()) &&
+                         incoming().studentUid == existing().studentUid &&
+                         incoming().teacherUid == existing().teacherUid &&
+                         incoming().classCode == existing().classCode &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           (request.auth.uid == studentUid &&
+                            incoming().viewRequested == existing().viewRequested &&
+                            incoming().diff(existing()).affectedKeys().hasOnly([
+                              'studentName', 'deviceModel', 'captureReady', 'screenShareActive',
+                              'mdmManaged', 'mdmPermissionsCount', 'lastAppStatus', 'updatedAt'
+                            ])) ||
+                           (existing().teacherUid == request.auth.uid &&
+                            incoming().diff(existing()).affectedKeys().hasOnly([
+                              'viewRequested', 'screenShareActive', 'lastAppStatus', 'updatedAt'
+                            ]))
+                         );
+
+        // Students are forbidden from leaving/deleting their enrollment; only the teacher can remove a student
+        allow delete: if isSignedIn() &&
+                         isValidClassCode(classCode) &&
+                         isValidId(studentUid) &&
+                         exists(/databases/$(database)/documents/classrooms/$(classCode)) &&
+                         get(/databases/$(database)/documents/classrooms/$(classCode)).data.teacherUid == request.auth.uid;
+
+        match /screen/{frameDocId} {
+          allow get: if isSignedIn() &&
+                        isValidClassCode(classCode) &&
+                        isValidId(studentUid) &&
+                        frameDocId == 'live' &&
+                        (request.auth.uid == studentUid ||
+                         (exists(/databases/$(database)/documents/classrooms/$(classCode)) &&
+                          get(/databases/$(database)/documents/classrooms/$(classCode)).data.teacherUid == request.auth.uid));
+
+          allow list: if isSignedIn() &&
+                         isValidClassCode(classCode) &&
+                         isValidId(studentUid) &&
+                         (resource.data.studentUid == request.auth.uid || resource.data.teacherUid == request.auth.uid);
+
+          allow create: if isSignedIn() &&
+                           isValidClassCode(classCode) &&
+                           isValidId(studentUid) &&
+                           frameDocId == 'live' &&
+                           request.auth.uid == studentUid &&
+                           incoming().studentUid == request.auth.uid &&
+                           incoming().keys().hasAll([
+                             'studentUid', 'teacherUid', 'frameBase64', 'width', 'height',
+                             'sequence', 'active', 'createdAt', 'updatedAt'
+                           ]) &&
+                           incoming().keys().hasOnly([
+                             'studentUid', 'teacherUid', 'frameBase64', 'width', 'height',
+                             'sequence', 'active', 'createdAt', 'updatedAt'
+                           ]) &&
+                           isValidScreenFrame(incoming()) &&
+                           exists(/databases/$(database)/documents/classrooms/$(classCode)/students/$(studentUid)) &&
+                           get(/databases/$(database)/documents/classrooms/$(classCode)/students/$(studentUid)).data.teacherUid == incoming().teacherUid;
+
+          allow update: if isSignedIn() &&
+                           isValidClassCode(classCode) &&
+                           isValidId(studentUid) &&
+                           frameDocId == 'live' &&
+                           isValidScreenFrame(incoming()) &&
+                           request.auth.uid == studentUid &&
+                           incoming().studentUid == existing().studentUid &&
+                           incoming().teacherUid == existing().teacherUid &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'frameBase64', 'width', 'height', 'sequence', 'active', 'updatedAt'
+                           ]);
+
+          allow delete: if isSignedIn() &&
+                           isValidClassCode(classCode) &&
+                           isValidId(studentUid) &&
+                           frameDocId == 'live' &&
+                           (request.auth.uid == studentUid ||
+                            (exists(/databases/$(database)/documents/classrooms/$(classCode)) &&
+                             get(/databases/$(database)/documents/classrooms/$(classCode)).data.teacherUid == request.auth.uid));
+        }
+      }
+    }
+  }
+}
